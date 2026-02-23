@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>My Sunflower</title>
+
+<style>
+html,body{
+margin:0;
+padding:0;
+overflow:hidden;
+background:black;
+font-family:'Georgia', serif;
+}
+
+canvas{
+position:fixed;
+top:0;
+left:0;
+}
+
+/* Message */
+#message{
+position:absolute;
+top:45%;
+width:100%;
+text-align:center;
+color:#ffd86b;
+font-size:60px;
+letter-spacing:2px;
+opacity:0;
+text-shadow:0 0 20px gold,0 0 40px orange;
+animation:fadeIn 4s ease forwards;
+animation-delay:6s;
+}
+
+#heart{
+color:red;
+font-size:70px;
+animation:pulse 1.5s infinite;
+}
+
+@keyframes fadeIn{
+to{opacity:1;}
+}
+
+@keyframes pulse{
+0%,100%{transform:scale(1);}
+50%{transform:scale(1.2);}
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="c"></canvas>
+
+<div id="message">
+Hello my human sunflower 🌻 <span id="heart">❤</span>
+</div>
+
+<script>
+const canvas=document.getElementById("c");
+const ctx=canvas.getContext("2d");
+
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+
+window.onresize=()=>{
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+}
+
+/* Sunflower class */
+class Sunflower{
+constructor(){
+this.x=Math.random()*canvas.width;
+this.y=canvas.height+Math.random()*300;
+this.size=0;
+this.maxSize=20+Math.random()*20;
+this.speed=0.3+Math.random()*0.5;
+this.glow=Math.random()*10;
+}
+draw(){
+this.size+=this.speed;
+if(this.size>this.maxSize) this.size=this.maxSize;
+
+ctx.save();
+ctx.translate(this.x,this.y);
+
+for(let i=0;i<18;i++){
+ctx.rotate(Math.PI/9);
+ctx.beginPath();
+ctx.fillStyle="gold";
+ctx.shadowBlur=15;
+ctx.shadowColor="gold";
+ctx.ellipse(0,-this.size,this.size/3,this.size,0,0,Math.PI*2);
+ctx.fill();
+}
+
+ctx.beginPath();
+ctx.fillStyle="#5b3a1a";
+ctx.arc(0,0,this.size/2,0,Math.PI*2);
+ctx.fill();
+
+ctx.restore();
+}
+}
+
+/* Firefly class */
+class Firefly{
+constructor(){
+this.x=Math.random()*canvas.width;
+this.y=Math.random()*canvas.height;
+this.r=1+Math.random()*2;
+this.vx=Math.random()-0.5;
+this.vy=Math.random()-0.5;
+}
+draw(){
+ctx.beginPath();
+ctx.fillStyle="rgba(255,255,200,0.8)";
+ctx.shadowBlur=15;
+ctx.shadowColor="yellow";
+ctx.arc(this.x,this.y,this.r,0,Math.PI*2);
+ctx.fill();
+
+this.x+=this.vx;
+this.y+=this.vy;
+
+if(this.x<0||this.x>canvas.width) this.vx*=-1;
+if(this.y<0||this.y>canvas.height) this.vy*=-1;
+}
+}
+
+/* Glitter */
+class Sparkle{
+constructor(){
+this.x=Math.random()*canvas.width;
+this.y=Math.random()*canvas.height;
+this.alpha=Math.random();
+}
+draw(){
+this.alpha+=Math.random()*0.05-0.02;
+if(this.alpha<0) this.alpha=0;
+if(this.alpha>1) this.alpha=1;
+
+ctx.beginPath();
+ctx.fillStyle=`rgba(255,255,255,${this.alpha})`;
+ctx.arc(this.x,this.y,1,0,Math.PI*2);
+ctx.fill();
+}
+}
+
+const flowers=[];
+const fireflies=[];
+const sparkles=[];
+
+for(let i=0;i<300;i++) flowers.push(new Sunflower());
+for(let i=0;i<80;i++) fireflies.push(new Firefly());
+for(let i=0;i<200;i++) sparkles.push(new Sparkle());
+
+function animate(){
+ctx.fillStyle="rgba(0,0,0,0.2)";
+ctx.fillRect(0,0,canvas.width,canvas.height);
+
+flowers.forEach(f=>f.draw());
+fireflies.forEach(f=>f.draw());
+sparkles.forEach(s=>s.draw());
+
+requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+
+</body>
+</html>
